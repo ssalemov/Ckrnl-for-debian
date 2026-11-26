@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SystemUI Linux</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+            font-family: sans-serif;
+            background-color: #000;
+        }
+        .screen-transition {
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+    </style>
+</head>
+<body class="h-screen w-screen relative select-none">
+
+    <!-- Фоновые обои -->
+    <div class="absolute inset-0 z-0 bg-cover bg-center" style="background-image: url('/ckrnl/data/wallpaper/wallpaper1.png'), url('/ckrnl/data/wallpaper/wallpaper1.jpg'), radial-gradient(circle, #111 0%, #000 100%);">
+        <div class="absolute inset-0 bg-black/30"></div>
+    </div>
+
+    <!-- ПОЛНОСТЬЮ НЕВИДИМАЯ АКТИВНАЯ ЗОНА СВЕРХУ ПО ЦЕНТРУ -->
+    <div onclick="toggleTopPanel()" class="absolute top-0 left-1/2 -translate-x-1/2 w-64 h-4 z-30 cursor-pointer"></div>
+
+    <!-- Верхнее выпадающее окно (Панель управления) -->
+    <div id="topPanel" class="absolute top-3 left-1/2 -translate-x-1/2 w-80 bg-black/85 backdrop-blur-2xl border border-white/10 rounded-2xl p-4 shadow-2xl z-40 screen-transition opacity-0 pointer-events-none -translate-y-4">
+        <div class="flex flex-col gap-4">
+            <div class="flex justify-between items-center border-b border-white/10 pb-2">
+                <span class="text-white text-xs font-semibold uppercase tracking-wider" id="str-system-settings">Системные настройки</span>
+                <span class="text-white/40 text-xs">TinyCore</span>
+            </div>
+
+            <div class="flex flex-col gap-1">
+                <div class="flex justify-between text-xs text-white/80">
+                    <span id="str-sound-volume">Громкость звука</span>
+                    <span id="volumeValue">75%</span>
+                </div>
+                <input type="range" id="volumeSlider" min="0" max="100" value="75" class="accent-blue-500 cursor-pointer" onchange="updateVolume()">
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 pt-2 border-t border-white/10">
+                <button onclick="systemAction('reboot')" class="bg-white/10 hover:bg-white/20 text-white text-xs py-2 rounded-xl transition-all cursor-pointer flex items-center justify-center gap-2">
+                    🔄 <span id="str-reboot">Перезагрузка</span>
+                </button>
+                <button onclick="systemAction('shutdown')" class="bg-red-500/20 hover:bg-red-500/30 text-red-400 text-xs py-2 rounded-xl transition-all cursor-pointer flex items-center justify-center gap-2 border border-red-500/30">
+                    ⏻ <span id="str-shutdown">Выключение</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Основной пустой рабочий стол -->
+    <div id="desktopScreen" class="absolute inset-0 z-10 flex flex-col justify-end pointer-events-none">
+        <div class="h-10 bg-black/70 backdrop-blur-md border-t border-white/10 flex items-center px-3 justify-between pointer-events-auto">
+            <!-- Кнопка Пуск (9 маленьких квадратиков 3х3) -->
+            <button onclick="switchMenu(true)" class="w-8 h-8 bg-white/10 hover:bg-white/20 active:scale-95 rounded flex items-center justify-center transition-all cursor-pointer group">
+                <div class="grid grid-cols-3 gap-0.5 w-3.5 h-3.5">
+                    <div class="bg-white/80 group-hover:bg-white rounded-px"></div>
+                    <div class="bg-white/80 group-hover:bg-white rounded-px"></div>
+                    <div class="bg-white/80 group-hover:bg-white rounded-px"></div>
+                    <div class="bg-white/80 group-hover:bg-white rounded-px"></div>
+                    <div class="bg-white/80 group-hover:bg-white rounded-px"></div>
+                    <div class="bg-white/80 group-hover:bg-white rounded-px"></div>
+                    <div class="bg-white/80 group-hover:bg-white rounded-px"></div>
+                    <div class="bg-white/80 group-hover:bg-white rounded-px"></div>
+                    <div class="bg-white/80 group-hover:bg-white rounded-px"></div>
+                </div>
+            </button>
+            
+            <div id="clock" class="text-white/80 text-xs font-mono">
+                00:00
+            </div>
+        </div>
+    </div>
+
+    <!-- Полноэкранное меню приложений -->
+    <div id="fullMenuScreen" class="absolute inset-0 z-20 bg-black/85 backdrop-blur-xl flex flex-col justify-between p-8 screen-transition opacity-0 pointer-events-none scale-95">
+        <div class="max-w-2xl mx-auto w-full flex flex-col gap-4 mt-6">
+            <div class="flex justify-between items-center">
+                <h1 class="text-white text-2xl font-light tracking-wide" id="str-applications">Приложения</h1>
+                <button onclick="switchMenu(false)" class="w-10 h-10 bg-white/10 hover:bg-white/20 text-white rounded-full flex items-center justify-center text-xl transition-all cursor-pointer">
+                    ✕
+                </button>
+            </div>
+        </div>
+
+        <div class="max-w-2xl mx-auto w-full flex-grow flex items-center">
+            <!-- Japanese: Use 3 columns to avoid unlucky number 4 -->
+            <div id="fullAppGrid" class="grid gap-6 w-full" style="grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));"></div>
+        </div>
+
+        <div class="text-center text-white/40 text-xs" id="str-press-esc">
+            Нажми ESC или иконку закрытия для возврата
+        </div>
+    </div>
+
+    <script>
+        // ==================== LOCALIZATION SYSTEM ====================
+        
+        let currentLanguage = 'RU';
+        let strings = {};
+        
+        // Load language from file
+        async function loadLanguage() {
+            try {
+                // First, read the current language setting
+                const langResponse = await fetch('/ckrnl/data/lang/currentlang');
+                if (langResponse.ok) {
+                    currentLanguage = (await langResponse.text()).trim().toUpperCase();
+                }
+            } catch (e) {
+                console.log('Could not read currentlang, defaulting to RU');
+                currentLanguage = 'RU';
+            }
+            
+            try {
+                // Load the language strings file
+                const stringsResponse = await fetch(`/ckrnl/data/lang/${currentLanguage}.strings`);
+                if (stringsResponse.ok) {
+                    const content = await stringsResponse.text();
+                    parseStrings(content);
+                } else {
+                    console.warn(`Language file not found: ${currentLanguage}.strings`);
+                    loadDefaultStrings();
+                }
+            } catch (e) {
+                console.warn('Error loading language strings:', e);
+                loadDefaultStrings();
+            }
+            
+            // Apply strings to UI
+            applyStrings();
+        }
+        
+        // Parse .strings format: key=value (one per line)
+        function parseStrings(content) {
+            const lines = content.split('\n');
+            lines.forEach(line => {
+                line = line.trim();
+                if (line && !line.startsWith('#') && line.includes('=')) {
+                    const [key, ...valueParts] = line.split('=');
+                    const value = valueParts.join('=').replace(/^"(.*)"$/, '$1');
+                    strings[key.trim()] = value;
+                }
+            });
+        }
+        
+        // Fallback strings in case file loading fails
+        function loadDefaultStrings() {
+            strings = {
+                'system-settings': 'Системные настройки',
+                'sound-volume': 'Громкость звука',
+                'reboot': 'Перезагрузка',
+                'shutdown': 'Выключение',
+                'applications': 'Приложения',
+                'press-esc': 'Нажми ESC или иконку закрытия для возврата',
+                'terminal': 'Терминал',
+                'files': 'Файлы',
+                'text-editor': 'Текст',
+                'settings': 'Параметры',
+                'browser': 'Браузер',
+                'manager': 'Менеджер',
+                'running-command': 'Выполнение команды'
+            };
+        }
+        
+        // Apply strings to all elements with id="str-*"
+        function applyStrings() {
+            document.querySelectorAll('[id^="str-"]').forEach(el => {
+                const key = el.id.replace('str-', '').replace(/-/g, '-');
+                if (strings[key]) {
+                    el.textContent = strings[key];
+                }
+            });
+            
+            // Adjust layout for Japanese (avoid unlucky number 4)
+            if (currentLanguage === 'JA') {
+                adjustJapaneseLayout();
+            }
+            
+            // Update app names
+            updateAppGrid();
+        }
+        
+        // Japanese cultural layout adjustment - use 3 columns to avoid number 4
+        function adjustJapaneseLayout() {
+            const gridContainer = document.getElementById('fullAppGrid');
+            if (gridContainer) {
+                // Use 3-column grid for Japanese (4 is unlucky - sounds like death/死)
+                gridContainer.style.gridTemplateColumns = 'repeat(3, 1fr)';
+                // Add subtle styling to indicate cultural awareness
+                gridContainer.title = '日本文化: 4は縁起が悪いため3列を使用しています (Japanese culture: Using 3 columns as 4 is considered unlucky)';
+            }
+        }
+        
+        // Get string by key (fallback to key if not found)
+        function getString(key) {
+            return strings[key] || key;
+        }
+        
+        // ==================== APPLICATION MANAGEMENT ====================
+        
+        const apps = [
+            { id: "terminal", icon: "💻" },
+            { id: "files", icon: "📁" },
+            { id: "text-editor", icon: "📝" },
+            { id: "settings", icon: "⚙️" },
+            { id: "browser", icon: "🌐" },
+            { id: "manager", icon: "📊" }
+        ];
+        
+        function updateAppGrid() {
+            const gridContainer = document.getElementById('fullAppGrid');
+            gridContainer.innerHTML = ''; // Clear existing
+            
+            apps.forEach(app => {
+                const item = document.createElement('div');
+                item.className = "flex flex-col items-center gap-2 p-4 rounded-xl hover:bg-white/10 transition-all cursor-pointer group";
+                
+                const appName = getString(app.id);
+                item.innerHTML = `
+                    <div class="w-14 h-14 bg-white/10 group-hover:bg-white/20 rounded-2xl flex items-center justify-center text-2xl shadow-lg transition-transform group-hover:scale-105">
+                        ${app.icon}
+                    </div>
+                    <span class="text-white/90 text-xs font-medium tracking-wide text-center">${appName}</span>
+                `;
+                item.onclick = () => {
+                    launchApp(app.id);
+                };
+                gridContainer.appendChild(item);
+            });
+        }
+        
+        function launchApp(appId) {
+            // Execute through control script
+            executeCommand(`controlscript --runcode ${appId}`);
+            switchMenu(false);
+        }
+        
+        // ==================== SYSTEM CONTROL ====================
+        
+        async function executeCommand(cmd) {
+            try {
+                // Send to TinyCore control script via fetch
+                const response = await fetch('/ckrnl/execute', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain' },
+                    body: cmd
+                });
+                const result = await response.text();
+                console.log('Command result:', result);
+            } catch (e) {
+                console.log('Command executed (local):', cmd);
+                alert(`${getString('running-command')}: ${cmd}`);
+            }
+        }
+        
+        function systemAction(action) {
+            if (action === 'reboot') {
+                if (confirm('Перезагрузить систему?')) {
+                    executeCommand('controlscript --reboot');
+                }
+            } else if (action === 'shutdown') {
+                if (confirm('Выключить систему?')) {
+                    executeCommand('controlscript --shutdown');
+                }
+            }
+            toggleTopPanel(false);
+        }
+        
+        function updateVolume() {
+            const value = document.getElementById('volumeSlider').value;
+            document.getElementById('volumeValue').textContent = value + '%';
+            executeCommand(`amixer sset Master ${value}%`);
+        }
+        
+        // ==================== UI INTERACTIONS ====================
+        
+        function switchMenu(open) {
+            const menuScreen = document.getElementById('fullMenuScreen');
+            toggleTopPanel(false);
+            
+            if (open) {
+                menuScreen.classList.remove('opacity-0', 'pointer-events-none', 'scale-95');
+                menuScreen.classList.add('opacity-100', 'pointer-events-auto', 'scale-100');
+            } else {
+                menuScreen.classList.remove('opacity-100', 'pointer-events-auto', 'scale-100');
+                menuScreen.classList.add('opacity-0', 'pointer-events-none', 'scale-95');
+            }
+        }
+        
+        let topPanelOpen = false;
+        function toggleTopPanel(forceState) {
+            const panel = document.getElementById('topPanel');
+            topPanelOpen = forceState !== undefined ? forceState : !topPanelOpen;
+            
+            if (topPanelOpen) {
+                panel.classList.remove('opacity-0', 'pointer-events-none', '-translate-y-4');
+                panel.classList.add('opacity-100', 'pointer-events-auto', 'translate-y-0');
+            } else {
+                panel.classList.remove('opacity-100', 'pointer-events-auto', 'translate-y-0');
+                panel.classList.add('opacity-0', 'pointer-events-none', '-translate-y-4');
+            }
+        }
+        
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                switchMenu(false);
+                toggleTopPanel(false);
+            }
+        });
+        
+        function updateClock() {
+            const now = new Date();
+            document.getElementById('clock').innerText = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        }
+        
+        // ==================== INITIALIZATION ====================
+        
+        // Load language and start
+        loadLanguage().then(() => {
+            setInterval(updateClock, 1000);
+            updateClock();
+        });
+    </script>
+</body>
+</html>

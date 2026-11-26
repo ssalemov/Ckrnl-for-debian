@@ -1,0 +1,107 @@
+# widgets.csg - extra widget verbs for ControlGUI
+# Usage:  include widgets.csg
+# All procs use $::cs_scope, set by the interpreter.
+
+# ---- entry field ----
+tcl {
+    proc set_input {id default} {
+        set win $::cs_scope
+        set w "$win.e_$id"
+        set ::cs_wid_$id $w
+        if {![winfo exists $w]} {
+            set ::cs_val_$id $default
+            entry $w -textvariable ::cs_val_$id -font TkDefaultFont
+        } else {
+            set ::cs_val_$id $default
+        }
+    }
+}
+
+# ---- checkbox ----
+tcl {
+    proc set_check {id label} {
+        set win $::cs_scope
+        set w "$win.c_$id"
+	set ::cs_wid_$id $w
+        if {![winfo exists $w]} {
+            set ::cs_chk_$id 0
+            checkbutton $w -text $label -variable ::cs_chk_$id \
+                -anchor w -font TkDefaultFont
+        }
+    }
+}
+
+# ---- progress bar ----
+# set_progress <id>  → value writable as $::cs_prg_<id> (0..100)
+tcl {
+    proc set_progress {id} {
+        set win $::cs_scope
+        set w "$win.p_$id"
+	set ::cs_wid_$id $w
+        if {![winfo exists $w]} {
+            set ::cs_prg_$id 0
+            frame $w -height 14 -bd 1 -relief sunken
+            frame $w.bar -height 12 -bg "#5294e2"
+            place $w.bar -x 1 -y 1 -width 0 -height 12
+            _cs_prg_start $id
+        }
+    }
+
+    proc _cs_prg_start {id} {
+        # schedule the loop; each iteration reads via [set ::cs_prg_$id]
+        # (which is the only correct way to reference a dynamically-named global)
+        set pct [set ::cs_prg_$id]
+        if {$pct < 0}   { set pct 0 }
+        if {$pct > 100} { set pct 100 }
+        set w [set ::cs_wid_$id]
+        if {[winfo exists $w]} {
+            set total [winfo width $w]
+            set bar_w [expr {int(($total - 2) * $pct / 100.0)}]
+            catch {place configure $w.bar -width $bar_w}
+        }
+        after 50 [list _cs_prg_start $id]
+    }
+}
+
+# ---- multi-line text box ----
+tcl {
+    proc set_textbox {id} {
+        set win $::cs_scope
+        set w "$win.t_$id"
+	set ::cs_wid_$id $w
+        if {![winfo exists $w]} {
+            text $w -font TkFixedFont -wrap word -height 8 -width 40
+        }
+    }
+    proc textbox_get {id} {
+        return [[set ::cs_wid_$id] get 1.0 end-1c]
+    }
+    proc textbox_set {id content} {
+        set w [set ::cs_wid_$id]
+        $w delete 1.0 end
+        $w insert 1.0 $content
+    }
+    proc textbox_append {id content} {
+        set w [set ::cs_wid_$id]
+        $w insert end "$content\n"
+        $w see end
+    }
+}
+
+# ---- helper for updating labels ----
+tcl {
+    proc set_label {id text} {
+        set win $::cs_scope
+        set w "$win.l_$id"
+        if {[winfo exists $w]} {
+            $w configure -text $text
+        }
+    }
+}
+
+# ---- placement helper ----
+tcl {
+    proc place_id {id args} {
+        place [set ::cs_wid_$id] {*}$args
+    }
+}

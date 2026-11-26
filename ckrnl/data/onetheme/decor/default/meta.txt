@@ -1,0 +1,4 @@
+name        = Default
+description = This is default theme that uses every system utility.
+author      = ControlOC
+version     = 1.0

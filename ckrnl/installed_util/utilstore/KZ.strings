@@ -1,0 +1,25 @@
+ControlOC Utility Store=ControlOC утилиталар дүкені
+Utilities=Утилиталар
+Details=Мәліметтер
+Install=Орнату
+Uninstall=Жою
+Ready=Дайын
+Select a utility to view details=Мәліметтерді көру үшін утилитаны таңдаңыз
+Type: %s=Түрі: %s
+Description=Сипаттама
+Screenshots=Скриншоттар
+Downloading %s... %s%% (%s / %s)=Жүктелуде %s... %s%% (%s / %s)
+Downloading %s... %s=Жүктелуде %s... %s
+Downloading %s...=Жүктелуде %s...
+Error: failed to download %s=Қате: %s жүктеу мүмкін болмады
+Installed %s to %s=%s %s ішіне орнатылды
+Error: No download URL found for %s=Қате: %s үшін жүктеу сілтемесі табылмады
+Resolving direct download link...=Тікелей жүктеу сілтемесі алынуда...
+Downloading %s... 0%%=Жүктелуде %s... 0%%
+Error: download failed for %s (got %s bytes)=Қате: %s жүктеу сәтсіз аяқталды (%s байт алынды)
+Error: %s is not a valid AppImage (size=%s bytes)=Қате: %s жарамды AppImage емес (өлшемі=%s байт)
+Installing %s...=Орнатылуда %s...
+Error installing %s: %s=%s орнату қатесі: %s
+Successfully installed %s=%s сәтті орнатылды
+No utility selected=Утилита таңдалмады
+Error: %s=Қате: %s

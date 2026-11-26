@@ -1,0 +1,28 @@
+tcl {
+    proc set_image {id file_path} {
+        set win $::cs_scope
+        set w "$win.i_$id"
+        set ::cs_wid_$id $w
+        
+        if {![winfo exists $w]} {
+            if {![file exists $file_path] && [info exists ::env(CS_FILE)]} {
+                set dir [file dirname $::env(CS_FILE)]
+                set alt_path [file join $dir $file_path]
+                if {[file exists $alt_path]} {
+                    set file_path $alt_path
+                }
+            }
+
+            if {[file exists $file_path]} {
+                catch { image delete ::cs_img_$id }
+                if {[catch { image create photo ::cs_img_$id -file $file_path } err]} {
+                    label $w -text "Bad Image Format" -bg red -fg white
+                } else {
+                    label $w -image ::cs_img_$id
+                }
+            } else {
+                label $w -text "Image Not Found:\n$file_path" -bg gray -fg white
+            }
+        }
+    }
+}

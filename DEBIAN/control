@@ -1,0 +1,8 @@
+Package: ckrnl-for-debian
+Version: 0.26.0
+Security: custom
+Priority: optional
+Architecture: all
+Essential: no
+Maintainer: Control OC <controloc.sec@outlook.com>
+Description: Util for running ckrnl (Control OC Kernel) in Debian/Ubuntu/Linux Mint.

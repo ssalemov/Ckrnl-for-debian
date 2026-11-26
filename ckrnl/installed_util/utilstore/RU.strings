@@ -1,0 +1,25 @@
+ControlOC Utility Store=Магазин утилит ControlOC
+Utilities=Утилиты
+Details=Детали
+Install=Установить
+Uninstall=Удалить
+Ready=Готово
+Select a utility to view details=Выберите утилиту для просмотра деталей
+Type: %s=Тип: %s
+Description=Описание
+Screenshots=Скриншоты
+Downloading %s... %s%% (%s / %s)=Загрузка %s... %s%% (%s / %s)
+Downloading %s... %s=Загрузка %s... %s
+Downloading %s...=Загрузка %s...
+Error: failed to download %s=Ошибка: не удалось скачать %s
+Installed %s to %s=Установлено %s в %s
+Error: No download URL found for %s=Ошибка: не найдена ссылка для скачивания %s
+Resolving direct download link...=Получение прямой ссылки на скачивание...
+Downloading %s... 0%%=Загрузка %s... 0%%
+Error: download failed for %s (got %s bytes)=Ошибка: скачивание %s не удалось (получено %s байт)
+Error: %s is not a valid AppImage (size=%s bytes)=Ошибка: %s не является валидным AppImage (размер=%s байт)
+Installing %s...=Установка %s...
+Error installing %s: %s=Ошибка установки %s: %s
+Successfully installed %s=%s успешно установлено
+No utility selected=Утилита не выбрана
+Error: %s=Ошибка: %s

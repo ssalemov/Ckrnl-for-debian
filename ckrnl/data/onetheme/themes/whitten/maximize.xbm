@@ -1,0 +1,4 @@
+#define maximize_width 8
+#define maximize_height 8
+static unsigned char maximize_bits[] = {
+   0x7e, 0x42, 0x42, 0x42, 0x42, 0x42, 0x42, 0x7e };

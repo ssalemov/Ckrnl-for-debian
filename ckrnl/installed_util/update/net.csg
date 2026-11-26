@@ -1,0 +1,76 @@
+#!/usr/bin/env bash
+# net.csg
+
+# --- Режим для вызова из Tcl ---
+if [ "$1" = "__exec__" ]; then
+    shift
+    tok() {
+        local s="${1#"${1%%[![:space:]]*}"}"
+        case "$s" in
+            \"*) s="${s#\"}"; TOKEN="${s%%\"*}"; REMAINDER="${s#*\"}" ;;
+            *) TOKEN="${s%%[[:space:]]*}"; REMAINDER="${s#"$TOKEN"}" ;;
+        esac
+        REMAINDER="${REMAINDER#"${REMAINDER%%[![:space:]]*}"}"
+    }
+    cmd="$1"
+    if [ "$cmd" = "cat" ]; then
+        rest="${2:-}"
+        tok "$rest"; url="$TOKEN"; rest="$REMAINDER"
+        tok "$rest"; to="$TOKEN"; rest="$REMAINDER"
+        tok "$rest"; target="$TOKEN"
+        
+        # Скачивание в файл
+        if [[ "$target" =~ ^file\((.*)\)$ ]]; then
+            dest="${BASH_REMATCH[1]}"
+            mkdir -p "$(dirname "$dest")"
+            curl -fsSL -o "$dest" "$url"
+            exit $?
+        fi
+    fi
+    exit 1
+fi
+
+# --- Режим расширения ---
+do_net() {
+    local rest="$1"
+    tok "$rest"; local sub="$TOKEN"; rest="$REMAINDER"
+    
+    case "$sub" in
+        cat)
+            tok "$rest"; local url="$TOKEN"; rest="$REMAINDER"
+            tok "$rest"; local to="$TOKEN"; rest="$REMAINDER"
+            tok "$rest"; local target="$TOKEN"
+            [ "$to" = "to" ] || return 1
+            url=$(resolve_arg "$url")
+            
+            if [[ "$target" =~ ^file\((.*)\)$ ]]; then
+                emit "# use __exec__ mode for files"
+            else
+                local body
+                body=$(curl -fsSL --max-time 30 "$url" 2>/dev/null) || { echo "net: curl failed" >&2; return 1; }
+                VARS[$target]="$body"
+                local esc="${body//\\/\\\\}"; esc="${esc//\"/\\\"}"; esc="${esc//\$/\\\$}"; esc="${esc//\[/\\\[}"
+                emit "set ::cs_var_${target} \"${esc}\""
+                echo "controlgui: net cat: \$$target (${#body} bytes)" >&2
+            fi
+            ;;
+        size)
+            tok "$rest"; local url="$TOKEN"; rest="$REMAINDER"
+            tok "$rest"; local to="$TOKEN"; rest="$REMAINDER"
+            tok "$rest"; local target="$TOKEN"
+            [ "$to" = "to" ] || return 1
+            url=$(resolve_arg "$url")
+            local size
+            size=$(curl -sIL "$url" 2>/dev/null | grep -i '^content-length:' | tail -n 1 | tr -dc '0-9')
+            [ -z "$size" ] && size="unknown"
+            VARS[$target]="$size"
+            emit "set ::cs_var_${target} \"${size}\""
+            echo "controlgui: net size: \$$target = $size" >&2
+            ;;
+        *)
+            echo "controlgui: net: unknown subcommand '$sub'" >&2
+            return 1
+            ;;
+    esac
+    return 0
+}

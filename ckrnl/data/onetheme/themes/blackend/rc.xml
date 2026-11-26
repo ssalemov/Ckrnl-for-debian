@@ -1,0 +1,261 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<openbox_config xmlns="http://openbox.org/3.4/rc">
+
+  <!-- Theme settings - Onyx -->
+  <theme>
+    <name>ControlOC</name>
+    <!-- titleLayoutNLSDIMC/titleLayout -->
+    <titleLayout>LIMC</titleLayout>
+    <keepBorder>yes</keepBorder>
+    <animateIconify>yes</animateIconify>
+    <font place="ActiveWindow">
+      <name>sans</name>
+      <size>9</size>
+      <weight>normal</weight>
+      <slant>normal</slant>
+    </font>
+    <font place="InactiveWindow">
+      <name>sans</name>
+      <size>8</size>
+      <weight>normal</weight>
+      <slant>normal</slant>
+    </font>
+    <font place="MenuHeader">
+      <name>sans</name>
+      <size>9</size>
+      <weight>bold</weight>
+      <slant>normal</slant>
+    </font>
+    <font place="MenuItem">
+      <name>sans</name>
+      <size>8</size>
+      <weight>normal</weight>
+      <slant>normal</slant>
+    </font>
+  </theme>
+
+  <!-- Desktops -->
+  <desktops>
+    <number>4</number>
+    <firstdesk>1</firstdesk>
+    <names>
+      <name>Workspace 1</name>
+      <name>Workspace 2</name>
+      <name>Workspace 3</name>
+      <name>Workspace 4</name>
+    </names>
+    <popupTime>875</popupTime>
+  </desktops>
+
+  <!-- Margins/Padding for panels -->
+  <margins>
+    <top>0</top>
+    <bottom>0</bottom>
+    <left>0</left>
+    <right>0</right>
+  </margins>
+
+  <!-- Dock -->
+  <dock>
+    <position>bottom</position>
+    <floatingX>0</floatingX>
+    <floatingY>0</floatingY>
+    <noStrut>no</noStrut>
+    <stacking>below</stacking>
+    <direction>horizontal</direction>
+    <autoHide>no</autoHide>
+    <hideDelay>300</hideDelay>
+    <showDelay>300</showDelay>
+    <moveButton>Middle</moveButton>
+  </dock>
+
+  <!-- Focus settings -->
+  <focus>
+    <focusNew>yes</focusNew>
+    <followMouse>no</followMouse>
+    <focusDelay>200</focusDelay>
+    <raiseOnFocus>no</raiseOnFocus>
+  </focus>
+
+  <!-- Placement -->
+  <placement>
+    <policy>Smart</policy>
+    <center>yes</center>
+    <monitor>Primary</monitor>
+    <activeMonitor>Primary</activeMonitor>
+  </placement>
+
+  <!-- Window resize behavior -->
+  <resize>
+    <drawContents>yes</drawContents>
+    <popupShow>Nonpixel</popupShow>
+    <popupPosition>Center</popupPosition>
+    <popupFixedX>0</popupFixedX>
+    <popupFixedY>0</popupFixedY>
+  </resize>
+
+  <!-- Mouse settings -->
+    <mouse>
+    <dragThreshold>8</dragThreshold>
+    <doubleClickTime>500</doubleClickTime>
+    <screenEdgeWarpTime>400</screenEdgeWarpTime>
+    <screenEdgeWarpMouse>false</screenEdgeWarpMouse>
+
+    <!-- Titlebar: перемещение за шапку -->
+    <context name="Titlebar">
+      <mousebind button="Left" action="Drag">
+        <action name="Move"/>
+      </mousebind>
+      <mousebind button="Left" action="DoubleClick">
+        <action name="ToggleMaximize"/>
+      </mousebind>
+      <mousebind button="Middle" action="Click">
+        <action name="Lower"/>
+      </mousebind>
+      <mousebind button="Up" action="Click">
+        <action name="Raise"/>
+      </mousebind>
+      <mousebind button="Down" action="Click">
+        <action name="Lower"/>
+      </mousebind>
+      <mousebind button="Right" action="Click">
+        <action name="ShowMenu">
+          <menu>client-menu</menu>
+        </action>
+      </mousebind>
+    </context>
+
+    <!-- Кнопки -->
+    <context name="Close">
+      <mousebind button="Left" action="Click">
+        <action name="Close"/>
+      </mousebind>
+    </context>
+    <context name="Maximize">
+      <mousebind button="Left" action="Click">
+        <action name="ToggleMaximize"/>
+      </mousebind>
+    </context>
+    <context name="Iconify">
+      <mousebind button="Left" action="Click">
+        <action name="Iconify"/>
+      </mousebind>
+    </context>
+
+    <!-- Изменение размера ТОЛЬКО за грани окна -->
+    <context name="Top">
+      <mousebind button="Left" action="Drag">
+        <action name="Resize"/>
+      </mousebind>
+    </context>
+    <context name="Bottom">
+      <mousebind button="Left" action="Drag">
+        <action name="Resize"/>
+      </mousebind>
+    </context>
+    <context name="Left">
+      <mousebind button="Left" action="Drag">
+        <action name="Resize"/>
+      </mousebind>
+    </context>
+    <context name="Right">
+      <mousebind button="Left" action="Drag">
+        <action name="Resize"/>
+      </mousebind>
+    </context>
+    <context name="TopLeft">
+      <mousebind button="Left" action="Drag">
+        <action name="Resize"/>
+      </mousebind>
+    </context>
+    <context name="TopRight">
+      <mousebind button="Left" action="Drag">
+        <action name="Resize"/>
+      </mousebind>
+    </context>
+    <context name="BottomLeft">
+      <mousebind button="Left" action="Drag">
+        <action name="Resize"/>
+      </mousebind>
+    </context>
+    <context name="BottomRight">
+      <mousebind button="Left" action="Drag">
+        <action name="Resize"/>
+      </mousebind>
+    </context>
+
+    <!-- Рабочий стол -->
+    <context name="Desktop">
+      <mousebind button="Up" action="Click">
+        <action name="DesktopPrevious"/>
+      </mousebind>
+      <mousebind button="Down" action="Click">
+        <action name="DesktopNext"/>
+      </mousebind>
+      <mousebind button="Right" action="Click">
+        <action name="ShowMenu">
+          <menu>root-menu</menu>
+        </action>
+      </mousebind>
+    </context>
+  </mouse>
+
+  <!-- Keyboard shortcuts -->
+  <keyboard>
+    <!-- Reconfigure Openbox -->
+    <keybind key="C-A-r">
+      <action name="Reconfigure"/>
+    </keybind>
+
+    <!-- Exit Openbox -->
+    <keybind key="C-A-q">
+      <action name="Exit"/>
+    </keybind>
+
+    <!-- Maximize -->
+    <keybind key="A-F10">
+      <action name="ToggleMaximize"/>
+    </keybind>
+
+    <!-- Minimize -->
+    <keybind key="A-F9">
+      <action name="Iconify"/>
+    </keybind>
+
+    <!-- Close window -->
+    <keybind key="A-F4">
+      <action name="Close"/>
+    </keybind>
+
+    <!-- Workspace switching -->
+    <keybind key="C-A-Right">
+      <action name="DesktopNext"/>
+    </keybind>
+    <keybind key="C-A-Left">
+      <action name="DesktopPrevious"/>
+    </keybind>
+  </keyboard>
+
+  <!-- Window-specific rules - MOST IMPORTANT PART -->
+  <applications>
+    <!-- CATCH-ALL RULE: Enable decorations for EVERY window -->
+    <!-- This MUST be first! -->
+    <application class="*">
+      <decor>yes</decor>
+      <shade>no</shade>
+      <focus>yes</focus>
+    </application>
+
+    <!-- System UI app - customize as needed -->
+    <!-- Uncomment and modify if you have a specific system app -->
+    <!-- <application class="YourSystemUIClass">
+      <decor>yes</decor>
+      <shade>no</shade>
+      <focus>yes</focus>
+      <desktop>1</desktop>
+      <layer>above</layer>
+    </application> -->
+
+  </applications>
+
+</openbox_config>
